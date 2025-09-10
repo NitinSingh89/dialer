@@ -4,10 +4,8 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:permission_handler/permission_handler.dart';
 
-// IMPORTANT: Replace with your actual Twilio credentials
-const String twilioAccountSid = 'ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxx';
-const String twilioAuthToken = 'your_auth_token';
-const String twilioPhoneNumber = '+15017122661';
+// IMPORTANT: Replace with your actual credentials if needed
+const String yourAuthToken = 'YOUR_API_KEY_HERE';
 
 
 void main() {
@@ -61,28 +59,27 @@ class _DialerScreenState extends State<DialerScreen> {
     }
 
     if (await Permission.microphone.request().isGranted) {
-      final String twilioUrl =
-          'https://api.twilio.com/2010-04-01/Accounts/$twilioAccountSid/Calls.json';
+      const String callApiUrl = 'https://callapi.website-design-india.com/token';
 
       try {
+        // We are now using http.post and sending the number in the body
         final response = await http.post(
-          Uri.parse(twilioUrl),
+          Uri.parse(callApiUrl),
           headers: {
-            'Authorization':
-                'Basic ${base64Encode(utf8.encode('$twilioAccountSid:$twilioAuthToken'))}',
-            'Content-Type': 'application/x-www-form-urlencoded',
+            'Content-Type': 'application/json',
+            // Add your API key or token here if your backend requires it
+            'Authorization': 'Bearer $yourAuthToken',
           },
-          body: {
-            'To': _dialedNumber,
-            'From': twilioPhoneNumber,
-            'Url': 'http://demo.twilio.com/docs/voice.xml',
-          },
+          body: jsonEncode({
+            // Assuming your backend expects the number in a 'to' field
+            'to': _dialedNumber,
+          }),
         );
 
-        if (response.statusCode == 201) {
+        if (response.statusCode == 200) {
           _showSnackBar('Call initiated successfully!');
         } else {
-          _showSnackBar('Failed to initiate call: ${response.body}');
+          _showSnackBar('Failed to initiate call: ${response.statusCode} ${response.body}');
         }
       } catch (e) {
         _showSnackBar('An error occurred: $e');
